@@ -1,0 +1,28 @@
+GIMP Palette
+Name: Mimi Dog Sprite Palette
+Columns: 8
+#
+# White fur base colors
+255 255 255 White Fur Base
+232 232 232 White Fur Light
+208 208 208 White Fur Mid
+184 184 184 White Fur Dark
+160 160 160 Shadow Light
+136 136 136 Shadow Mid
+112 112 112 Shadow Dark
+88  88  88  Shadow Very Dark
+# Outlines and details
+64  64  64  Outline Medium
+48  48  48  Outline Dark
+32  32  32  Outline Very Dark
+16  16  16  Outline Black
+# Eyes, nose, mouth
+96  48  32  Eye Dark Brown
+64  32  16  Nose Dark
+48  24  12  Nose Very Dark
+32  16   8  Nose Black
+# Highlights
+255 255 240 Highlight Bright
+240 240 220 Highlight Warm
+# Transparent
+  0   0   0  Transparent

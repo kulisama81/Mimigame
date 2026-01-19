@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mimi Running Animation - Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .demo-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .demo-section h2 {
+            margin-bottom: 15px;
+            color: #ffd700;
+        }
+
+        canvas {
+            display: block;
+            margin: 15px auto;
+            background: #f0f0f0;
+            border: 3px solid #333;
+            border-radius: 8px;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        button:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.pause {
+            background: #ff9800;
+        }
+
+        button.pause:hover {
+            background: #e68900;
+        }
+
+        .slider-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        input[type="range"] {
+            width: 200px;
+            cursor: pointer;
+        }
+
+        .info-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .info-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .info-label {
+            font-size: 0.85em;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .sprite-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .sprite-frame {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #333;
+        }
+
+        .sprite-frame.active {
+            border-color: #ffd700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .sprite-frame img {
+            width: 80px;
+            height: 80px;
+            image-rendering: pixelated;
+            display: block;
+            margin: 0 auto 5px;
+        }
+
+        .sprite-frame .frame-label {
+            color: #333;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .github-link {
+            text-align: center;
+            margin-top: 20px;
+            opacity: 0.7;
+        }
+
+        .github-link a {
+            color: #ffd700;
+            text-decoration: none;
+        }
+
+        .github-link a:hover {
+            text-decoration: underline;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .playing-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #4CAF50;
+            border-radius: 50%;
+            margin-left: 10px;
+            animation: pulse 1s infinite;
+        }
+
+        .background-toggle {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .bg-option {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .bg-option:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .bg-option.active {
+            background: #4CAF50;
+            border-color: #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐕 Mimi Running Animation 🐕</h1>
+        <p class="subtitle">Prince of Persia Style Pixel Art • 9 Frames • 80x80px</p>
+
+        <!-- Main Animation Demo -->
+        <div class="demo-section">
+            <h2>🎮 Main Animation Demo</h2>
+            <canvas id="mainCanvas" width="800" height="200"></canvas>
+
+            <div class="controls">
+                <button id="playPauseBtn">⏸️ Pause</button>
+                <button id="resetBtn">🔄 Reset</button>
+                <button id="stepBtn">⏭️ Step Frame</button>
+
+                <div class="slider-group">
+                    <label>Speed:</label>
+                    <input type="range" id="speedSlider" min="1" max="30" value="10">
+                    <span id="speedValue">10 FPS</span>
+                </div>
+
+                <div class="slider-group">
+                    <label>Scale:</label>
+                    <input type="range" id="scaleSlider" min="1" max="4" value="1" step="0.5">
+                    <span id="scaleValue">1x</span>
+                </div>
+            </div>
+
+            <div class="background-toggle">
+                <div class="bg-option active" data-bg="light">☀️ Light</div>
+                <div class="bg-option" data-bg="dark">🌙 Dark</div>
+                <div class="bg-option" data-bg="grass">🌱 Grass</div>
+                <div class="bg-option" data-bg="desert">🏜️ Desert</div>
+                <div class="bg-option" data-bg="grid">📐 Grid</div>
+            </div>
+
+            <div class="info-panel">
+                <div class="info-item">
+                    <div class="info-label">Current Frame</div>
+                    <div class="info-value" id="currentFrame">1</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">FPS</div>
+                    <div class="info-value" id="fpsDisplay">10</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Total Frames</div>
+                    <div class="info-value">9</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Status</div>
+                    <div class="info-value" id="statusDisplay">Playing <span class="playing-indicator"></span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Side by Side Comparison -->
+        <div class="demo-section">
+            <h2>📊 Size Comparison</h2>
+            <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 20px;">
+                <div style="text-align: center;">
+                    <p style="margin-bottom: 10px;">1x (Original)</p>
+                    <canvas id="canvas1x" width="160" height="160"></canvas>
+                </div>
+                <div style="text-align: center;">
+                    <p style="margin-bottom: 10px;">2x</p>
+                    <canvas id="canvas2x" width="240" height="240"></canvas>
+                </div>
+                <div style="text-align: center;">
+                    <p style="margin-bottom: 10px;">3x</p>
+                    <canvas id="canvas3x" width="320" height="320"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Individual Frames Grid -->
+        <div class="demo-section">
+            <h2>🎞️ All Frames</h2>
+            <div class="sprite-grid" id="spriteGrid"></div>
+        </div>
+
+        <!-- Technical Info -->
+        <div class="demo-section">
+            <h2>📋 Technical Information</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <h3 style="color: #ffd700; margin-bottom: 10px;">Animation Details:</h3>
+                    <ul style="line-height: 1.8;">
+                        <li>Frame Size: 80x80 pixels</li>
+                        <li>Total Frames: 9</li>
+                        <li>Format: PNG with transparency</li>
+                        <li>Recommended FPS: 10-12</li>
+                        <li>Loop: Seamless (Frame 9 → Frame 1)</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 style="color: #ffd700; margin-bottom: 10px;">Style Features:</h3>
+                    <ul style="line-height: 1.8;">
+                        <li>Prince of Persia rotoscoped style</li>
+                        <li>Bold 2-4px outlines</li>
+                        <li>11-color palette</li>
+                        <li>Based on real dog footage</li>
+                        <li>Hand-crafted pixel art</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="github-link">
+            <p>Created with ❤️ for Mimi the Great Pyrenees</p>
+            <p>Sprite Location: /Users/loicdeniel/Dev/Mimigame/sprites/</p>
+        </div>
+    </div>
+
+    <script>
+        // Animation state
+        let isPlaying = true;
+        let currentFrame = 0;
+        let fps = 10;
+        let scale = 1;
+        let lastFrameTime = 0;
+        let background = 'light';
+
+        // Canvas contexts
+        const mainCanvas = document.getElementById('mainCanvas');
+        const mainCtx = mainCanvas.getContext('2d');
+        const canvas1x = document.getElementById('canvas1x');
+        const ctx1x = canvas1x.getContext('2d');
+        const canvas2x = document.getElementById('canvas2x');
+        const ctx2x = canvas2x.getContext('2d');
+        const canvas3x = document.getElementById('canvas3x');
+        const ctx3x = canvas3x.getContext('2d');
+
+        // Disable image smoothing for pixel-perfect rendering
+        [mainCtx, ctx1x, ctx2x, ctx3x].forEach(ctx => {
+            ctx.imageSmoothingEnabled = false;
+        });
+
+        // Load sprite sheet
+        const spriteSheet = new Image();
+        spriteSheet.src = 'mimi_run_spritesheet.png';
+
+        const frameWidth = 80;
+        const frameHeight = 80;
+        const totalFrames = 9;
+        const framePadding = 2;
+
+        // Load individual frames for grid display
+        const individualFrames = [];
+        for (let i = 1; i <= 9; i++) {
+            const img = new Image();
+            img.src = `final_sprites/mimi_run_${i.toString().padStart(2, '0')}.png`;
+            individualFrames.push(img);
+        }
+
+        spriteSheet.onload = function() {
+            // Create sprite grid
+            createSpriteGrid();
+            // Start animation
+            animate();
+        };
+
+        function createSpriteGrid() {
+            const grid = document.getElementById('spriteGrid');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < totalFrames; i++) {
+                const frameDiv = document.createElement('div');
+                frameDiv.className = 'sprite-frame';
+                frameDiv.id = `frame-${i}`;
+
+                const img = document.createElement('img');
+                img.src = `final_sprites/mimi_run_${(i+1).toString().padStart(2, '0')}.png`;
+
+                const label = document.createElement('div');
+                label.className = 'frame-label';
+                label.textContent = `Frame ${i + 1}`;
+
+                frameDiv.appendChild(img);
+                frameDiv.appendChild(label);
+                grid.appendChild(frameDiv);
+
+                frameDiv.onclick = () => {
+                    currentFrame = i;
+                    updateDisplay();
+                };
+            }
+        }
+
+        function drawBackground(ctx, width, height) {
+            switch(background) {
+                case 'light':
+                    ctx.fillStyle = '#f0f0f0';
+                    ctx.fillRect(0, 0, width, height);
+                    break;
+                case 'dark':
+                    ctx.fillStyle = '#2c2c2c';
+                    ctx.fillRect(0, 0, width, height);
+                    break;
+                case 'grass':
+                    // Simple grass pattern
+                    ctx.fillStyle = '#4a7c3c';
+                    ctx.fillRect(0, 0, width, height);
+                    ctx.fillStyle = '#3d6632';
+                    for (let i = 0; i < width; i += 40) {
+                        ctx.fillRect(i, height * 0.7, 40, height * 0.3);
+                    }
+                    break;
+                case 'desert':
+                    ctx.fillStyle = '#e8d4a0';
+                    ctx.fillRect(0, 0, width, height);
+                    ctx.fillStyle = '#d4c090';
+                    for (let i = 0; i < width; i += 60) {
+                        ctx.fillRect(i, height * 0.75, 60, height * 0.25);
+                    }
+                    break;
+                case 'grid':
+                    ctx.fillStyle = '#e0e0e0';
+                    ctx.fillRect(0, 0, width, height);
+                    ctx.strokeStyle = '#cccccc';
+                    ctx.lineWidth = 1;
+                    for (let x = 0; x < width; x += 20) {
+                        ctx.beginPath();
+                        ctx.moveTo(x, 0);
+                        ctx.lineTo(x, height);
+                        ctx.stroke();
+                    }
+                    for (let y = 0; y < height; y += 20) {
+                        ctx.beginPath();
+                        ctx.moveTo(0, y);
+                        ctx.lineTo(width, y);
+                        ctx.stroke();
+                    }
+                    break;
+            }
+        }
+
+        function drawFrame(ctx, frame, x, y, scale = 1) {
+            const sx = frame * (frameWidth + framePadding);
+            const sy = 0;
+            const dw = frameWidth * scale;
+            const dh = frameHeight * scale;
+
+            ctx.drawImage(spriteSheet, sx, sy, frameWidth, frameHeight, x, y, dw, dh);
+        }
+
+        function animate() {
+            const now = Date.now();
+            const elapsed = now - lastFrameTime;
+            const frameDelay = 1000 / fps;
+
+            if (elapsed >= frameDelay) {
+                if (isPlaying) {
+                    currentFrame = (currentFrame + 1) % totalFrames;
+                }
+                lastFrameTime = now;
+                updateDisplay();
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        function updateDisplay() {
+            // Main canvas - show moving sprite
+            drawBackground(mainCtx, mainCanvas.width, mainCanvas.height);
+
+            // Animate Mimi running across the screen
+            const time = Date.now() / 1000;
+            const x = ((time * 100) % (mainCanvas.width + frameWidth * scale * 2)) - frameWidth * scale;
+            const y = mainCanvas.height / 2 - (frameHeight * scale) / 2;
+
+            drawFrame(mainCtx, currentFrame, x, y, scale);
+
+            // Size comparison canvases
+            drawBackground(ctx1x, canvas1x.width, canvas1x.height);
+            drawFrame(ctx1x, currentFrame, 40, 40, 1);
+
+            drawBackground(ctx2x, canvas2x.width, canvas2x.height);
+            drawFrame(ctx2x, currentFrame, 40, 40, 2);
+
+            drawBackground(ctx3x, canvas3x.width, canvas3x.height);
+            drawFrame(ctx3x, currentFrame, 40, 40, 3);
+
+            // Update UI
+            document.getElementById('currentFrame').textContent = currentFrame + 1;
+
+            // Highlight active frame in grid
+            for (let i = 0; i < totalFrames; i++) {
+                const frameEl = document.getElementById(`frame-${i}`);
+                if (frameEl) {
+                    frameEl.classList.toggle('active', i === currentFrame);
+                }
+            }
+        }
+
+        // Controls
+        document.getElementById('playPauseBtn').onclick = function() {
+            isPlaying = !isPlaying;
+            this.textContent = isPlaying ? '⏸️ Pause' : '▶️ Play';
+            document.getElementById('statusDisplay').innerHTML = isPlaying
+                ? 'Playing <span class="playing-indicator"></span>'
+                : 'Paused';
+        };
+
+        document.getElementById('resetBtn').onclick = function() {
+            currentFrame = 0;
+            updateDisplay();
+        };
+
+        document.getElementById('stepBtn').onclick = function() {
+            currentFrame = (currentFrame + 1) % totalFrames;
+            updateDisplay();
+        };
+
+        document.getElementById('speedSlider').oninput = function() {
+            fps = parseInt(this.value);
+            document.getElementById('speedValue').textContent = fps + ' FPS';
+            document.getElementById('fpsDisplay').textContent = fps;
+        };
+
+        document.getElementById('scaleSlider').oninput = function() {
+            scale = parseFloat(this.value);
+            document.getElementById('scaleValue').textContent = scale + 'x';
+            updateDisplay();
+        };
+
+        // Background selection
+        document.querySelectorAll('.bg-option').forEach(option => {
+            option.onclick = function() {
+                document.querySelectorAll('.bg-option').forEach(opt => opt.classList.remove('active'));
+                this.classList.add('active');
+                background = this.dataset.bg;
+                updateDisplay();
+            };
+        });
+
+        // Keyboard controls
+        document.addEventListener('keydown', function(e) {
+            switch(e.key) {
+                case ' ':
+                    e.preventDefault();
+                    document.getElementById('playPauseBtn').click();
+                    break;
+                case 'ArrowRight':
+                    e.preventDefault();
+                    document.getElementById('stepBtn').click();
+                    break;
+                case 'ArrowLeft':
+                    e.preventDefault();
+                    currentFrame = (currentFrame - 1 + totalFrames) % totalFrames;
+                    updateDisplay();
+                    break;
+                case 'r':
+                case 'R':
+                    document.getElementById('resetBtn').click();
+                    break;
+            }
+        });
+    </script>
+</body>
+</html>
